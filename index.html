@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เครื่องมือนับตัวอักษรและคำ</title>
+    <style>
+        /* ตัวแปรสี */
+        :root {
+            --primary-color: #070808;
+            --secondary-color: #f8f9fa;
+            --text-color: #333;
+            --light-gray: #e9ecef;
+            --border-color: #dee2e6;
+        }
+        
+        /* รีเซ็ตและพื้นฐาน */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #fff;
+            color: var(--text-color);
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            padding: 30px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 300;
+            margin-bottom: 10px;
+            color: var(--primary-color);
+        }
+        
+        .description {
+            color: #666;
+            font-size: 1.1rem;
+        }
+        
+        .input-area {
+            margin-bottom: 20px;
+        }
+        
+        textarea {
+            width: 100%;
+            height: 200px;
+            padding: 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border 0.3s;
+        }
+        
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background-color 0.3s;
+        }
+        
+        .button:hover {
+            background-color: #333;
+        }
+        
+        .button-secondary {
+            background-color: var(--light-gray);
+            color: var(--text-color);
+        }
+        
+        .button-secondary:hover {
+            background-color: #dde2e6;
+        }
+        
+        .result-area {
+            margin-top: 20px;
+            padding: 20px;
+            background-color: var(--secondary-color);
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .statistics {
+            display: flex;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        
+        .stat-box {
+            flex: 1;
+            min-width: 150px;
+            padding: 15px;
+            margin: 5px;
+            background-color: white;
+            border-radius: 4px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .word-list-container {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: white;
+            border-radius: 4px;
+        }
+        
+        .word-list {
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: #666;
+            line-height: 1.8;
+            max-height: 150px;
+            overflow-y: auto;
+            padding: 10px;
+            background-color: var(--secondary-color);
+            border-radius: 4px;
+        }
+        
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            color: #777;
+            font-size: 0.9rem;
+        }
+        
+        @media (max-width: 600px) {
+            .statistics {
+                flex-direction: column;
+            }
+            
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>เครื่องมือนับตัวอักษรและคำ</h1>
+            <p class="description">ป้อนข้อความเพื่อนับจำนวนตัวอักษรและคำ</p>
+        </header>
+        
+        <div class="input-area">
+            <textarea id="text-input" placeholder="ป้อนข้อความที่นี่..."></textarea>
+            <div class="button-group">
+                <button class="button" id="count-btn">วิเคราะห์ข้อความ</button>
+                <button class="button button-secondary" id="clear-btn">ล้าง</button>
+            </div>
+        </div>
+        
+        <div class="result-area" id="count-result">
+            <div class="statistics">
+                <div class="stat-box">
+                    <div class="stat-value" id="total-chars">0</div>
+                    <div class="stat-label">ตัวอักษรทั้งหมด</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="total-words">0</div>
+                    <div class="stat-label">จำนวนคำ</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-value" id="chars-no-space">0</div>
+                    <div class="stat-label">ตัวอักษร (ไม่รวมช่องว่าง)</div>
+                </div>
+            </div>
+            
+            <div class="word-list-container">
+                <h3>รายการคำที่พบ:</h3>
+                <div id="word-list" class="word-list">ยังไม่มีข้อมูล</div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>เครื่องมือนับตัวอักษรและคำแบบมินิมอล</p>
+        </footer>
+    </div>
+
+    <script>
+        // ฟังก์ชันแยกคำภาษาไทย
+        function segmentThaiText(text) {
+            // รายการคำไทยสำหรับช่วยในการตัดคำ (พื้นฐาน)
+            const thaiWords = [
+                'การ', 'กับ', 'ก็', 'ก่อน', 'กว่า', 'กัน', 'กลาง', 'ก็ตาม', 'ขอบ', 'ของ', 
+                'ขึ้น', 'คือ', 'คง', 'ครั้ง', 'ความ', 'ค่า', 'งาน', 'จัด', 'จาก', 'จึง', 
+                'จะ', 'เจ้า', 'เช่น', 'ใช้', 'ช่วย', 'ด้าน', 'ด้วย', 'ได้', 'ตั้งแต่', 'ต้อง', 
+                'ทาง', 'ทั้ง', 'ทำ', 'ที่', 'ถึง', 'ทุก', 'น้ำ', 'นี้', 'ใน', 'นัก', 'นั้น', 
+                'แบบ', 'บ้าง', 'เป็น', 'เปิด', 'ไป', 'ผล', 'พร้อม', 'ฟรี', 'เมื่อ', 'เมือง', 
+                'มี', 'มาก', 'ระบบ', 'รับ', 'ราย', 'ระหว่าง', 'รวม', 'ลง', 'ล่าสุด', 'และ', 
+                'ว่า', 'วัน', 'ส่ง', 'ส่วน', 'สูง', 'สำหรับ', 'หน้า', 'หลาย', 'หรือ', 'หนึ่ง', 
+                'ออก', 'อะไร', 'อาจ', 'อยู่', 'เอง', 'เรา', 'เรื่อง', 'พ่อ', 'แม่', 'พี่', 
+                'น้อง', 'ลูก', 'หลาน', 'ปู่', 'ย่า', 'ตา', 'ยาย', 'โรงเรียน', 'มหาวิทยาลัย', 
+                'นักเรียน', 'นักศึกษา', 'ครู', 'อาจารย์', 'หนังสือ', 'สมุด', 'คอมพิวเตอร์', 
+                'อินเทอร์เน็ต', 'โทรศัพท์', 'โทรทัศน์', 'วิทยุ', 'รถยนต์', 'รถไฟ', 'เครื่องบิน',
+                'อาหาร', 'น้ำดื่ม', 'ผลไม้', 'ผัก', 'เนื้อ', 'ปลา', 'ข้าว', 'ขนม', 'สุขภาพ',
+                'โรค', 'ยา', 'โรงพยาบาล', 'หมอ', 'พยาบาล', 'อาการ', 'รักษา', 'เศรษฐกิจ',
+                'การเงิน', 'ธนาคาร', 'เงิน', 'ทอง', 'หุ้น', 'การลงทุน', 'ตลาด', 'การเมือง',
+                'รัฐบาล', 'ประเทศ', 'ประชาธิปไตย', 'กฎหมาย', 'ศาล', 'ตำรวจ', 'ทหาร', 'วัฒนธรรม',
+                'ประเพณี', 'ศาสนา', 'พระ', 'วัด', 'โบสถ์', 'มัสยิด', 'คริสต์', 'กีฬา', 'ฟุตบอล',
+                'บาสเกตบอล', 'วอลเลย์บอล', 'เทนนิส', 'กรีฑา', 'ว่ายน้ำ', 'ชกมวย', 'วิทยาศาสตร์',
+                'เทคโนโลยี', 'วิจัย', 'พัฒนา', 'นวัตกรรม', 'สิ่งแวดล้อม', 'พลังงาน', 'ธรรมชาติ'
+            ];
+            
+            // กำจัดอักขระพิเศษและตัวเลข แต่รักษาตัวอักษรไทยและช่องว่าง
+            const cleanText = text.replace(/[^\u0E00-\u0E7F\s]/g, '');
+            
+            // เริ่มต้นด้วยการแยกด้วยช่องว่างก่อน
+            let words = cleanText.split(/\s+/).filter(word => word.length > 0);
+            let segmentedWords = [];
+            
+            // ถ้ามีคำที่ยาวเกินไป (มากกว่า 10 ตัวอักษร) ให้ลองแยกคำ
+            words.forEach(word => {
+                if (word.length <= 10) {
+                    segmentedWords.push(word);
+                } else {
+                    // พยายามแยกคำยาวโดยใช้รายการคำไทย
+                    let remaining = word;
+                    let foundMatch = true;
+                    
+                    while (remaining.length > 0 && foundMatch) {
+                        foundMatch = false;
+                        
+                        // หาคำที่ยาวที่สุดที่ตรงกับคำในรายการ
+                        for (let i = Math.min(remaining.length, 10); i >= 2; i--) {
+                            const candidate = remaining.substring(0, i);
+                            if (thaiWords.includes(candidate)) {
+                                segmentedWords.push(candidate);
+                                remaining = remaining.substring(i);
+                                foundMatch = true;
+                                break;
+                            }
+                        }
+                        
+                        // ถ้าไม่พบคำที่ตรง ให้แยกทีละ 3 ตัวอักษร
+                        if (!foundMatch) {
+                            const chunkSize = Math.min(3, remaining.length);
+                            segmentedWords.push(remaining.substring(0, chunkSize));
+                            remaining = remaining.substring(chunkSize);
+                            foundMatch = true;
+                        }
+                    }
+                }
+            });
+            
+            return segmentedWords;
+        }
+        
+        // ฟังก์ชันนับตัวอักษรและคำ
+        document.getElementById('count-btn').addEventListener('click', () => {
+            const text = document.getElementById('text-input').value;
+            const resultArea = document.getElementById('count-result');
+            
+            // แสดงผลลัพธ์
+            resultArea.style.display = 'block';
+            
+            // นับตัวอักษรทั้งหมด
+            const totalChars = text.length;
+            
+            // นับคำโดยใช้ฟังก์ชันแยกคำภาษาไทย
+            const words = segmentThaiText(text);
+            const totalWords = words.length;
+            
+            // นับตัวอักษรที่ไม่รวมช่องว่าง
+            const charsNoSpace = text.replace(/\s/g, '').length;
+            
+            // อัพเดทผลลัพธ์
+            document.getElementById('total-chars').textContent = totalChars.toLocaleString();
+            document.getElementById('total-words').textContent = totalWords.toLocaleString();
+            document.getElementById('chars-no-space').textContent = charsNoSpace.toLocaleString();
+            
+            // แสดงรายการคำที่พบ (เฉพาะ 30 คำแรก)
+            const wordList = document.getElementById('word-list');
+            if (words.length > 0) {
+                const displayWords = words.slice(0, 30);
+                wordList.textContent = displayWords.join(', ') + (words.length > 30 ? '...' : '');
+            } else {
+                wordList.textContent = 'ไม่พบคำในข้อความ';
+            }
+        });
+        
+        // ฟังก์ชันล้างข้อมูล
+        document.getElementById('clear-btn').addEventListener('click', () => {
+            document.getElementById('text-input').value = '';
+            document.getElementById('total-chars').textContent = '0';
+            document.getElementById('total-words').textContent = '0';
+            document.getElementById('chars-no-space').textContent = '0';
+            document.getElementById('word-list').textContent = 'ยังไม่มีข้อมูล';
+            document.getElementById('count-result').style.display = 'none';
+        });
+    </script>
+</body>
+</html>
